@@ -83,9 +83,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 let adminToken='';
 function status(id,msg,error){const e=document.getElementById(id);e.textContent=msg||'';e.classList.toggle('error',!!error)}
 
+
+let sedangMemuatkan = false;
+
 function refreshPublic() {
 
-  const callbackName = 'kemaskiniBilanganTuisyen';
+  if (sedangMemuatkan) return;
+  sedangMemuatkan = true;
+
+  const callbackName =
+    'kemaskiniBilanganTuisyen';
+
+  const script = document.createElement('script');
 
   window[callbackName] = function(data) {
 
@@ -103,72 +112,30 @@ function refreshPublic() {
 
     delete window[callbackName];
     script.remove();
+    sedangMemuatkan = false;
   };
 
-  const script = document.createElement('script');
+  script.onerror = function() {
+
+    status(
+      'publicStatus',
+      'Gagal mendapatkan data. Sila cuba semula.',
+      true
+    );
+
+    delete window[callbackName];
+    script.remove();
+    sedangMemuatkan = false;
+  };
 
   script.src =
     'https://script.google.com/macros/s/AKfycbwPyKX1mvB6SC76D1B8DyWHjZ3fDQ_c6MEl8APUrglwOFb5KV7DWsEx8SPvHre2YBpS/exec' +
-    '?action=publicData&callback=' + callbackName +
-    '&t=' + Date.now();
-
-  script.onerror = function() {
-    status(
-      'publicStatus',
-      'Gagal mendapatkan data pendaftaran.',
-      true
-    );
-    delete window[callbackName];
-    script.remove();
-  };
+    '?action=publicData&callback=' +
+    callbackName + '&t=' + Date.now();
 
   document.body.appendChild(script);
 }
 
-function login(){
- const password=document.getElementById('adminPassword').value;
- if(!password){status('adminStatus','Sila masukkan kata laluan admin.',true);return}
- status('adminStatus','Menyemak kata laluan...',false);
- google.script.run.withSuccessHandler(token=>{
-  adminToken=token;document.getElementById('adminPassword').value='';
-  document.getElementById('loginArea').classList.add('hidden');
-  document.getElementById('refreshAdmin').classList.remove('hidden');
-  status('adminStatus','Log masuk berjaya.',false);loadAdmin();
- }).withFailureHandler(err=>status('adminStatus',err.message,true)).adminLogin(password);
-}
-function loadAdmin(){
- if(!adminToken)return;
- status('adminStatus','Memuatkan rekod...',false);
- google.script.run.withSuccessHandler(data=>{
-  const area=document.getElementById('adminArea');area.replaceChildren();
-  ['Tahun 4','Tahun 5'].forEach(year=>{
-   const section=document.createElement('section');section.className='admin-section';
-   const h=document.createElement('h3');h.textContent=year+' — '+data[year].rows.length+' pendaftaran';section.appendChild(h);
-   if(!data[year].headers.length){const p=document.createElement('p');p.textContent='Tiada data tersedia.';section.appendChild(p)}
-   else{
-    const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');
-    const thead=document.createElement('thead'),hr=document.createElement('tr');
-    data[year].headers.forEach(v=>{const th=document.createElement('th');th.textContent=v;hr.appendChild(th)});
-    thead.appendChild(hr);table.appendChild(thead);const tbody=document.createElement('tbody');
-    data[year].rows.forEach(row=>{const tr=document.createElement('tr');row.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tbody.appendChild(tr)});
-    table.appendChild(tbody);wrap.appendChild(table);section.appendChild(wrap);
-   }area.appendChild(section);
-  });
-  const out=document.createElement('button');out.className='btn secondary';out.style.marginTop='20px';out.textContent='LOG KELUAR';out.onclick=logout;area.appendChild(out);
-  status('adminStatus','Rekod berjaya dimuatkan. Maklumat ini hanya dipaparkan selepas log masuk admin.',false);
- }).withFailureHandler(err=>{
-  adminToken='';document.getElementById('loginArea').classList.remove('hidden');
-  document.getElementById('refreshAdmin').classList.add('hidden');document.getElementById('adminArea').replaceChildren();
-  status('adminStatus',err.message,true);
- }).getAdminData(adminToken);
-}
-function logout(){
- adminToken='';document.getElementById('adminArea').replaceChildren();
- document.getElementById('loginArea').classList.remove('hidden');
- document.getElementById('refreshAdmin').classList.add('hidden');
- status('adminStatus','Anda telah log keluar.',false);
-}
-document.getElementById('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 refreshPublic();setInterval(refreshPublic,60000);
 </script>
 </body>
