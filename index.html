@@ -69,14 +69,28 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 <div class="status" id="publicStatus" aria-live="polite">Memuatkan jumlah pendaftaran...</div>
 </section>
 <section class="panel">
-<div class="admin-top"><div><h2>PANEL ADMIN</h2><div class="sub">Log masuk untuk melihat maklumat lengkap pendaftaran.</div></div>
-<button class="btn secondary hidden" id="refreshAdmin" onclick="loadAdmin()">MUAT SEMULA REKOD</button></div>
-<div id="loginArea"><div class="login-row">
-<input type="password" id="adminPassword" placeholder="Masukkan kata laluan admin" autocomplete="current-password">
-<button class="btn" onclick="login()">LOG MASUK</button>
-</div></div>
-<div class="status" id="adminStatus" aria-live="polite"></div><div id="adminArea"></div>
+  <h2>STATUS PENDAFTARAN</h2>
+  <p class="note">
+    Jumlah pendaftaran dikemas kini secara automatik.
+    Maklumat murid hanya boleh dilihat oleh admin.
+  </p>
+  <div class="status" id="publicStatus" aria-live="polite">
+    Memuatkan jumlah pendaftaran...
+  </div>
 </section>
+
+<!-- BUTANG ADMIN -->
+<section class="panel" style="text-align:center">
+  <a class="btn"
+     href="https://script.google.com/macros/s/AKfycbwPyKX1mvB6SC76D1B8DyWHjZ3fDQ_c6MEl8APUrglwOFb5KV7DWsEx8SPvHre2YBpS/exec?page=admin"
+     target="_blank"
+     rel="noopener noreferrer">
+    ADMIN
+  </a>
+</section>
+
+</main>
+<footer>KELAS TUISYEN MATEMATIK 2027</footer>
 </main>
 <footer>KELAS TUISYEN MATEMATIK 2027</footer>
 <script>
