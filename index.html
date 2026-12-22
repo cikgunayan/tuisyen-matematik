@@ -82,13 +82,49 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 <script>
 let adminToken='';
 function status(id,msg,error){const e=document.getElementById(id);e.textContent=msg||'';e.classList.toggle('error',!!error)}
-function refreshPublic(){
- google.script.run.withSuccessHandler(data=>{
-  document.getElementById('count4').textContent=data['Tahun 4'].count;
-  document.getElementById('count5').textContent=data['Tahun 5'].count;
-  status('publicStatus','Jumlah pendaftaran dikemas kini.',false);
- }).withFailureHandler(err=>status('publicStatus','Tidak dapat memuatkan jumlah: '+err.message,true)).getPublicData();
+
+function refreshPublic() {
+
+  const callbackName = 'kemaskiniBilanganTuisyen';
+
+  window[callbackName] = function(data) {
+
+    document.getElementById('count4').textContent =
+      data['Tahun 4'].count;
+
+    document.getElementById('count5').textContent =
+      data['Tahun 5'].count;
+
+    status(
+      'publicStatus',
+      'Jumlah pendaftaran dikemas kini.',
+      false
+    );
+
+    delete window[callbackName];
+    script.remove();
+  };
+
+  const script = document.createElement('script');
+
+  script.src =
+    'https://script.google.com/macros/s/AKfycbwPyKX1mvB6SC76D1B8DyWHjZ3fDQ_c6MEl8APUrglwOFb5KV7DWsEx8SPvHre2YBpS/exec' +
+    '?action=publicData&callback=' + callbackName +
+    '&t=' + Date.now();
+
+  script.onerror = function() {
+    status(
+      'publicStatus',
+      'Gagal mendapatkan data pendaftaran.',
+      true
+    );
+    delete window[callbackName];
+    script.remove();
+  };
+
+  document.body.appendChild(script);
 }
+
 function login(){
  const password=document.getElementById('adminPassword').value;
  if(!password){status('adminStatus','Sila masukkan kata laluan admin.',true);return}
