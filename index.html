@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base target="_top">
+<title>Kelas Tuisyen Matematik 2027</title>
+<style>
+:root{--blue:#2563eb;--green:#15945b;--navy:#123b70;--gold:#facc15;--ink:#172033;--muted:#64748b;--bg:#f1f5fb}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.hero{background:linear-gradient(130deg,#123b70,#2563eb);color:white;text-align:center;padding:40px 16px}
+.hero h1{font-size:clamp(25px,4vw,38px);margin:10px 0 4px}.year{font-size:34px;font-weight:bold;color:var(--gold)}
+.hero p{color:#e8f0ff}main{max-width:1000px;margin:28px auto;padding:0 16px 36px}
+h2.section-title{text-align:center;font-size:20px;margin:28px 0 18px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card,.panel{background:white;border:1px solid #e5eaf1;border-radius:18px;box-shadow:0 7px 22px #142d5010}
+.card{padding:25px}.card h2{margin:0 0 8px;color:var(--blue)}.card.year5 h2{color:var(--green)}
+.sub,.count-label{color:var(--muted);font-size:14px}.count{font-size:42px;font-weight:800;margin:18px 0 3px}
+.count-label{margin-bottom:18px}.btn{display:inline-block;border:0;border-radius:10px;padding:13px 19px;background:var(--blue);color:white;text-decoration:none;font-weight:bold;cursor:pointer}
+.year5 .btn{background:var(--green)}.btn.secondary{background:#e8eef8;color:var(--navy)}
+.panel{padding:23px;margin-top:24px}.panel h2{text-align:center;font-size:20px;margin:0 0 16px}
+.note{text-align:center;color:var(--muted);font-size:13px}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-top h2{text-align:left;margin:0}.login-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+input{width:min(100%,340px);padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}
+.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}.error{color:#b91c1c}
+.admin-section{margin-top:22px}.admin-section h3{margin:0 0 10px;font-size:17px}
+.table-wrap{overflow-x:auto;border:1px solid #e5eaf1;border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{padding:11px 12px;text-align:left;border-bottom:1px solid #e5eaf1;white-space:nowrap}
+th{background:#f1f5fb}tr:last-child td{border-bottom:0}.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:640px){.cards{grid-template-columns:1fr}.card,.panel{padding:19px}.login-row input,.login-row .btn{width:100%;max-width:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div style="font-size:12px;letter-spacing:2px;font-weight:bold">PENDAFTARAN MURID</div>
+<h1>KELAS TUISYEN MATEMATIK</h1><div class="year">2027</div>
+<p>Pendaftaran Kelas Tahun 4 dan Tahun 5</p>
+</header>
+<main>
+<h2 class="section-title">PILIH KELAS ANDA</h2>
+<div class="cards">
+<section class="card">
+<h2>TAHUN 4</h2><div class="sub">Kelas Matematik Tahun 4</div>
+<div class="count" id="count4">—</div><div class="count-label">MURID BERDAFTAR</div>
+<a class="btn" href="<?= formTahun4 ?>" target="_blank" rel="noopener">DAFTAR TAHUN 4</a>
+</section>
+<section class="card year5">
+<h2>TAHUN 5</h2><div class="sub">Kelas Matematik Tahun 5</div>
+<div class="count" id="count5">—</div><div class="count-label">MURID BERDAFTAR</div>
+<a class="btn" href="<?= formTahun5 ?>" target="_blank" rel="noopener">DAFTAR TAHUN 5</a>
+</section>
+</div>
+<section class="panel">
+<h2>STATUS PENDAFTARAN</h2>
+<p class="note">Jumlah pendaftaran dikemas kini secara automatik. Maklumat murid hanya boleh dilihat oleh admin.</p>
+<div class="status" id="publicStatus" aria-live="polite">Memuatkan jumlah pendaftaran...</div>
+</section>
+<section class="panel">
+<div class="admin-top"><div><h2>PANEL ADMIN</h2><div class="sub">Log masuk untuk melihat maklumat lengkap pendaftaran.</div></div>
+<button class="btn secondary hidden" id="refreshAdmin" onclick="loadAdmin()">MUAT SEMULA REKOD</button></div>
+<div id="loginArea"><div class="login-row">
+<input type="password" id="adminPassword" placeholder="Masukkan kata laluan admin" autocomplete="current-password">
+<button class="btn" onclick="login()">LOG MASUK</button>
+</div></div>
+<div class="status" id="adminStatus" aria-live="polite"></div><div id="adminArea"></div>
+</section>
+</main>
+<footer>KELAS TUISYEN MATEMATIK 2027</footer>
+<script>
+let adminToken='';
+function status(id,msg,error){const e=document.getElementById(id);e.textContent=msg||'';e.classList.toggle('error',!!error)}
+function refreshPublic(){
+ google.script.run.withSuccessHandler(data=>{
+  document.getElementById('count4').textContent=data['Tahun 4'].count;
+  document.getElementById('count5').textContent=data['Tahun 5'].count;
+  status('publicStatus','Jumlah pendaftaran dikemas kini.',false);
+ }).withFailureHandler(err=>status('publicStatus','Tidak dapat memuatkan jumlah: '+err.message,true)).getPublicData();
+}
+function login(){
+ const password=document.getElementById('adminPassword').value;
+ if(!password){status('adminStatus','Sila masukkan kata laluan admin.',true);return}
+ status('adminStatus','Menyemak kata laluan...',false);
+ google.script.run.withSuccessHandler(token=>{
+  adminToken=token;document.getElementById('adminPassword').value='';
+  document.getElementById('loginArea').classList.add('hidden');
+  document.getElementById('refreshAdmin').classList.remove('hidden');
+  status('adminStatus','Log masuk berjaya.',false);loadAdmin();
+ }).withFailureHandler(err=>status('adminStatus',err.message,true)).adminLogin(password);
+}
+function loadAdmin(){
+ if(!adminToken)return;
+ status('adminStatus','Memuatkan rekod...',false);
+ google.script.run.withSuccessHandler(data=>{
+  const area=document.getElementById('adminArea');area.replaceChildren();
+  ['Tahun 4','Tahun 5'].forEach(year=>{
+   const section=document.createElement('section');section.className='admin-section';
+   const h=document.createElement('h3');h.textContent=year+' — '+data[year].rows.length+' pendaftaran';section.appendChild(h);
+   if(!data[year].headers.length){const p=document.createElement('p');p.textContent='Tiada data tersedia.';section.appendChild(p)}
+   else{
+    const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');
+    const thead=document.createElement('thead'),hr=document.createElement('tr');
+    data[year].headers.forEach(v=>{const th=document.createElement('th');th.textContent=v;hr.appendChild(th)});
+    thead.appendChild(hr);table.appendChild(thead);const tbody=document.createElement('tbody');
+    data[year].rows.forEach(row=>{const tr=document.createElement('tr');row.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tbody.appendChild(tr)});
+    table.appendChild(tbody);wrap.appendChild(table);section.appendChild(wrap);
+   }area.appendChild(section);
+  });
+  const out=document.createElement('button');out.className='btn secondary';out.style.marginTop='20px';out.textContent='LOG KELUAR';out.onclick=logout;area.appendChild(out);
+  status('adminStatus','Rekod berjaya dimuatkan. Maklumat ini hanya dipaparkan selepas log masuk admin.',false);
+ }).withFailureHandler(err=>{
+  adminToken='';document.getElementById('loginArea').classList.remove('hidden');
+  document.getElementById('refreshAdmin').classList.add('hidden');document.getElementById('adminArea').replaceChildren();
+  status('adminStatus',err.message,true);
+ }).getAdminData(adminToken);
+}
+function logout(){
+ adminToken='';document.getElementById('adminArea').replaceChildren();
+ document.getElementById('loginArea').classList.remove('hidden');
+ document.getElementById('refreshAdmin').classList.add('hidden');
+ status('adminStatus','Anda telah log keluar.',false);
+}
+document.getElementById('adminPassword').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+refreshPublic();setInterval(refreshPublic,60000);
+</script>
+</body>
+</html>
